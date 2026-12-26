@@ -14,6 +14,7 @@ email,domain,files,first_seen_in
 jobs@acme.example.com,acme.example.com,2,directory.pdf
 ```
 
+- Repairs what PDF text does to addresses: gaps around `@` or before the ending, and phone numbers glued to the front.
 - Addresses are lower-cased and listed once, with the number of files each appears in.
 - A file that cannot be read is reported and skipped; the run carries on.
 - `--exclude-domain example.com` leaves a domain out.

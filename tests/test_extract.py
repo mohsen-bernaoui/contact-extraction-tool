@@ -14,6 +14,12 @@ class FindEmails(unittest.TestCase):
         text = "Write to Jobs@Example.com, or (hr.team@example.co.uk). Thanks!"
         self.assertEqual(find_emails(text), ["jobs@example.com", "hr.team@example.co.uk"])
 
+    def test_repairs_addresses_broken_by_pdf_text(self):
+        self.assertEqual(find_emails("jobs @\nacme.com"), ["jobs@acme.com"])
+        self.assertEqual(find_emails("hr@acme . tn and it@acme.\ncom"), ["hr@acme.tn", "it@acme.com"])
+        self.assertEqual(find_emails("+21671234567contact@acme.com"), ["contact@acme.com"])
+        self.assertEqual(find_emails("2024team@acme.com"), ["2024team@acme.com"])
+
     def test_ignores_lookalikes(self):
         self.assertEqual(find_emails("logo@2x.png  user@localhost  @handle  a@-bad.com"), [])
 

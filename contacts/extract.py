@@ -9,11 +9,19 @@ EMAIL = re.compile(
 )
 # Image names such as logo@2x.png look like addresses.
 NOT_DOMAINS = {"png", "jpg", "jpeg", "gif", "svg", "webp", "css", "js"}
+# PDF text often arrives with gaps inside an address, or a phone number glued to its front.
+SPACED_AT = re.compile(r"(?<=[A-Za-z0-9])\s*@\s*(?=[A-Za-z0-9-]+\s?\.)")
+SPLIT_ENDING = re.compile(r"(@[A-Za-z0-9.-]+?)(?:\s+\.\s*|\.\s+)(com|net|org|tn|fr|io)(?![\w-])")
+GLUED_PHONE = re.compile(r"(?<![\w.-])\+?\d{8,}[.-]?(?=[A-Za-z][\w.-]*@)")
+
+
+def repair(text):
+    return SPLIT_ENDING.sub(r"\1.\2", SPACED_AT.sub("@", GLUED_PHONE.sub(" ", text)))
 
 
 def find_emails(text):
     """Every address in a piece of text, lower-cased, in order of appearance."""
-    found = (match.group(0).lower() for match in EMAIL.finditer(text))
+    found = (match.group(0).lower() for match in EMAIL.finditer(repair(text)))
     return [email for email in found if email.rsplit(".", 1)[1] not in NOT_DOMAINS]
 
 
