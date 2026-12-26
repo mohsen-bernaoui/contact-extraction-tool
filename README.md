@@ -1,0 +1,30 @@
+# Contact extraction tool
+
+Collects the email addresses written in a folder of documents into one clean CSV.
+
+```bash
+pip install -r requirements.txt
+python -m contacts path/to/folder -o contacts.csv
+```
+
+It reads PDF, Excel (`.xlsx`), CSV, JSON and text files, including subfolders.
+
+```text
+email,domain,files,first_seen_in
+jobs@acme.example.com,acme.example.com,2,directory.pdf
+```
+
+- Addresses are lower-cased and listed once, with the number of files each appears in.
+- A file that cannot be read is reported and skipped; the run carries on.
+- `--exclude-domain example.com` leaves a domain out.
+- Cells a spreadsheet would treat as formulas are neutralised.
+
+Scanned PDFs without a text layer give no results, because there is no OCR.
+
+Email addresses are personal data. Collect and use them only as your local law allows. To send job applications with a daily limit and an opt-out link, see [job-outreach-tracker](https://github.com/mohsen-bernaoui/job-outreach-tracker).
+
+## Tests
+
+```bash
+python -m unittest
+```
