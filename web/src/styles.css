@@ -56,3 +56,7 @@ th, td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(
 thead th { font-weight: 650; } tbody tr:last-child > * { border-bottom: 0; } .n { text-align: right; font-variant-numeric: tabular-nums; }
 .tag { font-size: .75rem; border: 1px solid var(--soft); color: var(--soft); border-radius: 1rem; padding: 0 .45rem; margin-left: .35rem; }
 .pager { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 1rem; }
+
+/* A domain can be longer than a phone is wide. */
+.filters label { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.filters select { max-width: 100%; }
