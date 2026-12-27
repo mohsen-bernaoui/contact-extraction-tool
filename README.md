@@ -9,6 +9,13 @@ python -m contacts path/to/folder -o contacts.csv
 
 It reads PDF, Excel (`.xlsx`), CSV, JSON and text files, including subfolders.
 
+Or build and run it as a container, with the folder mounted at `/data`:
+
+```bash
+docker build -t contacts .
+docker run --rm -v "$PWD:/data" contacts /data -o /data/contacts.csv
+```
+
 ```text
 email,domain,files,first_seen_in
 jobs@acme.example.com,acme.example.com,2,directory.pdf
