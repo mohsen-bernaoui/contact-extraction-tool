@@ -1,38 +1,67 @@
-# Contact extraction tool
+# Contact finder
 
-Collects the email addresses written in a folder of documents into one clean CSV.
+[![CI](https://github.com/mohsen-bernaoui/contact-extraction-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/mohsen-bernaoui/contact-extraction-tool/actions/workflows/ci.yml)
+
+**Drop in your documents, get one clean contact list.** It reads PDF, Excel, CSV, JSON and text files,
+repairs the addresses PDF text tends to break, and keeps everything on your own machine.
+
+Angular 22, FastAPI, DuckDB, Python.
+
+![The contacts table](docs/contacts.png)
+
+## What you can do
+
+- **Import** by drag and drop, with upload progress. A file that cannot be read is named, with the reason,
+  and the others still go through.
+- **Search and filter** by domain or kind: company domains, free mail, role addresses (`info@`, `jobs@`),
+  seen in several files.
+- **Export** everything, the filtered list, or only the rows you ticked. Cells a spreadsheet would run as
+  formulas are neutralised.
+- **Never list** an address or a whole domain. It stays out of old and new imports: use it when someone
+  asks not to be contacted.
+- **Delete an import** and everything only it brought in.
+
+![Importing files](docs/import.png)
+
+## Run it
+
+```bash
+docker compose up --build      # http://localhost:8097
+```
+
+There are invented documents to try in [`sample/`](sample). API documentation is at `/api/docs`.
+
+The command line still works:
 
 ```bash
 pip install -r requirements.txt
 python -m contacts path/to/folder -o contacts.csv
 ```
 
-It reads PDF, Excel (`.xlsx`), CSV, JSON and text files, including subfolders.
+## How it is built
 
-Or build and run it as a container, with the folder mounted at `/data`:
+| Part | Notes |
+| --- | --- |
+| [`contacts/extract.py`](contacts/extract.py) | Readers per format and the repair of broken addresses |
+| [`contacts/store.py`](contacts/store.py) | DuckDB. Contacts are a view over what each import saw, so deleting an import just works |
+| [`contacts/api.py`](contacts/api.py) | FastAPI; serves the built Angular app too, so there is one container |
+| [`web/`](web) | Angular 22: zoneless standalone components, signals and `linkedSignal`, `httpResource`, signal forms, lazy routes, Vitest |
 
-```bash
-docker build -t contacts .
-docker run --rm -v "$PWD:/data" contacts /data -o /data/contacts.csv
-```
+## Safety
 
-```text
-email,domain,files,first_seen_in
-jobs@acme.example.com,acme.example.com,2,directory.pdf
-```
+The files you upload are read and then deleted. There is no sign-in, so the app listens only on your
+machine, checks the `Host` header, and refuses changes that another website could trigger.
 
-- Repairs what PDF text does to addresses: gaps around `@` or before the ending, and phone numbers glued to the front.
-- Addresses are lower-cased and listed once, with the number of files each appears in.
-- A file that cannot be read is reported and skipped; the run carries on.
-- `--exclude-domain example.com` leaves a domain out.
-- Cells a spreadsheet would treat as formulas are neutralised.
+Email addresses are personal data: collect and use them only as your local law allows. To send job
+applications with a daily limit and an opt-out link, see
+[job-outreach-tracker](https://github.com/mohsen-bernaoui/job-outreach-tracker).
 
 Scanned PDFs without a text layer give no results, because there is no OCR.
 
-Email addresses are personal data. Collect and use them only as your local law allows. To send job applications with a daily limit and an opt-out link, see [job-outreach-tracker](https://github.com/mohsen-bernaoui/job-outreach-tracker).
-
-## Tests
+## Test
 
 ```bash
-python -m unittest
+pip install -r requirements-dev.txt && python -m unittest   # extraction and API
+cd web && npm ci && npx ng test --watch=false               # Angular
+docker compose up -d --build && cd e2e && npm ci && npx playwright install chromium && npx playwright test
 ```
