@@ -15,11 +15,12 @@ export const ADDRESS_OR_DOMAIN = /^(?:[a-z0-9][a-z0-9._%+-]*@)?(?:[a-z0-9](?:[a-
     <p class="lead">Addresses and whole domains that are left out of the contacts and the export, now and in later imports. Use it for people who asked not to be contacted.</p>
 
     <form class="filters" (submit)="add($event)" novalidate>
-      <label>Address or domain <input [formField]="entry.value" placeholder="name@example.com or example.com" autocomplete="off" /></label>
+      <label>Address or domain <input [formField]="entry.value" placeholder="name@example.com or example.com" autocomplete="off"
+          [attr.aria-invalid]="entry.value().touched() && entry.value().invalid()" [attr.aria-describedby]="entry.value().touched() && entry.value().invalid() ? 'entry-error' : null" /></label>
       <button type="submit">Add to the list</button>
     </form>
     @if (entry.value().touched() && entry.value().errors().length) {
-      <p class="bad" role="alert">{{ entry.value().errors()[0].message }}</p>
+      <p class="bad" id="entry-error" role="alert">{{ entry.value().errors()[0].message }}</p>
     }
 
     @if (problem()) {

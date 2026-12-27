@@ -12,6 +12,12 @@ test('the sample files fill an empty app', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Try it with sample files' })).toBeVisible();
 });
 
+test('moving to another page moves focus to it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Never list' }).click();
+  await expect(page.locator('main')).toBeFocused();
+});
+
 const sample = (name: string) => fileURLToPath(new URL(`../../sample/${name}`, import.meta.url));
 
 async function accessible(page: Page) {

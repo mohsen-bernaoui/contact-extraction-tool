@@ -60,3 +60,6 @@ thead th { font-weight: 650; } tbody tr:last-child > * { border-bottom: 0; } .n 
 /* A domain can be longer than a phone is wide. */
 .filters label { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .filters select { max-width: 100%; }
+
+/* High-contrast mode drops backgrounds, so the current page needs more than a colour. */
+@media (forced-colors: active) { header nav a.on { text-decoration: underline; text-underline-offset: .3em; font-weight: 700; } }
