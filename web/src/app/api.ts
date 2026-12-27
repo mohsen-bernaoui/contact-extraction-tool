@@ -62,6 +62,10 @@ export class Api {
     return this.http.post<Run>('/api/runs', body, { observe: 'events', reportProgress: true });
   }
 
+  sample() {
+    return this.http.post<Run>('/api/runs/sample', null);
+  }
+
   deleteRun(id: number) {
     return this.http.delete(`/api/runs/${id}`);
   }

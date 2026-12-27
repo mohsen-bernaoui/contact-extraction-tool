@@ -3,6 +3,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
+test('the sample files fill an empty app', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try it with sample files' }).click();
+  await expect(page.getByText('12 addresses')).toBeVisible();
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Confirm delete' }).click();
+  await expect(page.getByRole('button', { name: 'Try it with sample files' })).toBeVisible();
+});
+
 const sample = (name: string) => fileURLToPath(new URL(`../../sample/${name}`, import.meta.url));
 
 async function accessible(page: Page) {

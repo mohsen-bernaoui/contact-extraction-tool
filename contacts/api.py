@@ -16,6 +16,7 @@ from .extract import EMAIL, READERS, extract, write_csv
 from .store import Store
 
 MAX_FILES = 20
+SAMPLE = Path(__file__).resolve().parent.parent / "sample"
 MAX_BYTES = 10 * 1024 * 1024
 DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}")
 
@@ -54,8 +55,12 @@ def read_uploads(uploads):
                 paths.append(path)
         contacts, unread = extract(paths) if paths else ({}, [])
     failed += [{"file": path.name, "reason": reason[:200]} for path, reason in unread]
-    found = {email: sorted({Path(source).name for source in sources}) for email, sources in contacts.items()}
-    return found, len(paths) - len(unread), sorted(failed, key=lambda f: f["file"])
+    return named(contacts), len(paths) - len(unread), sorted(failed, key=lambda f: f["file"])
+
+
+def named(contacts):
+    """Where each address was found, by file name alone."""
+    return {email: sorted({Path(source).name for source in sources}) for email, sources in contacts.items()}
 
 
 def create_app(database=None):
@@ -73,6 +78,13 @@ def create_app(database=None):
 
     # Stops a website that points its own domain name at this machine from reading the data.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
+
+    @app.post("/api/runs/sample", status_code=201)
+    def add_sample():
+        """Reads the invented documents that ship with the app, so there is something to look at."""
+        paths = sorted(SAMPLE.iterdir())
+        contacts, unread = extract(paths)
+        return store.add_run(named(contacts), len(paths) - len(unread), [])
 
     @app.post("/api/runs", status_code=201)
     def add_run(files: list[UploadFile]):

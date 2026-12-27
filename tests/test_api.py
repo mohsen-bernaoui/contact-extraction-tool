@@ -49,6 +49,10 @@ class Api(unittest.TestCase):
         self.assertEqual(self.emails(domain="gmail.com"), ["nour@gmail.com"])
         self.assertEqual(self.client.get("/api/domains").json()[0], {"domain": "acme.example.com", "contacts": 1})
 
+    def test_the_sample_files_can_be_read_without_uploading_anything(self):
+        run = self.client.post("/api/runs/sample").json()
+        self.assertEqual((run["files_read"], run["found"], run["failed"]), (4, 12, []))
+
     def test_a_page_number_beyond_reason_is_refused(self):
         self.assertEqual(self.client.get("/api/contacts", params={"page": 10**20}).status_code, 422)
 

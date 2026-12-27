@@ -28,6 +28,10 @@ export function refusal(file: { name: string; size: number }): string | null {
       <span>or choose them, up to {{ maxFiles }} files of 10 MB each</span>
     </label>
 
+    @if (runs.hasValue() && !runs.value().length && !queue().length) {
+      <p>No files at hand? <button type="button" class="quiet" (click)="trySample()">Try it with sample files</button></p>
+    }
+
     @if (queue().length) {
       <ul class="queue">
         @for (item of queue(); track item.file) {
@@ -135,6 +139,17 @@ export class ImportPage {
   protected drop(event: DragEvent) {
     this.drag(event, false);
     this.add(event.dataTransfer?.files ?? []);
+  }
+
+  protected trySample() {
+    this.error.set('');
+    this.api.sample().subscribe({
+      next: (run) => {
+        this.result.set(run);
+        this.runs.reload();
+      },
+      error: () => this.error.set('The sample files could not be read. Try again.'),
+    });
   }
 
   protected send() {

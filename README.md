@@ -29,7 +29,7 @@ Angular 22, FastAPI, DuckDB, Python.
 docker compose up --build      # http://localhost:8097
 ```
 
-There are invented documents to try in [`sample/`](sample). API documentation is at `/api/docs`.
+On an empty app, **Try it with sample files** reads the invented documents in [`sample/`](sample). API documentation is at `/api/docs`.
 
 The command line still works:
 

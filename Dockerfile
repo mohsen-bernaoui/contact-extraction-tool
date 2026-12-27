@@ -10,6 +10,7 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 CONTACTS_DB=/data/contacts.duck
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+COPY sample ./sample
 COPY contacts ./contacts
 COPY --from=web /web/dist/web/browser ./web
 RUN useradd --system --create-home --uid 1000 app && mkdir /data && chown app /data
