@@ -94,7 +94,7 @@ def create_app(database=None):
     def contacts(q: str = "", domain: str = "",
                  flag: Literal["", "company", "free", "role", "repeated"] = "",
                  sort: Literal["email", "domain", "files"] = "email", order: Literal["asc", "desc"] = "asc",
-                 page: Annotated[int, Query(ge=1)] = 1, size: Annotated[int, Query(ge=1, le=200)] = 25):
+                 page: Annotated[int, Query(ge=1, le=1_000_000)] = 1, size: Annotated[int, Query(ge=1, le=200)] = 25):
         filters = {"q": q, "domain": domain, "flag": flag}
         return {
             "total": store.count(**filters),

@@ -49,6 +49,9 @@ class Api(unittest.TestCase):
         self.assertEqual(self.emails(domain="gmail.com"), ["nour@gmail.com"])
         self.assertEqual(self.client.get("/api/domains").json()[0], {"domain": "acme.example.com", "contacts": 1})
 
+    def test_a_page_number_beyond_reason_is_refused(self):
+        self.assertEqual(self.client.get("/api/contacts", params={"page": 10**20}).status_code, 422)
+
     def test_search_sort_and_pages(self):
         self.upload(("a.txt", " ".join(f"p{i:02}@x.example.com" for i in range(30)).encode()))
         page = self.contacts(size=10, page=2, sort="email", order="desc")
