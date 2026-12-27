@@ -105,7 +105,11 @@ const SIZE = 25;
           <button type="button" class="quiet" (click)="number.set(number() + 1)" [disabled]="number() >= pages()">Next</button>
         </nav>
       } @else {
-        <p>No contact matches. <a routerLink="/">Import files</a></p>
+        @if (filtering()) {
+          <p>No contact matches these filters. <button type="button" class="quiet" (click)="clearFilters()">Clear filters</button></p>
+        } @else {
+          <p>No contacts yet. <a routerLink="/">Import files</a></p>
+        }
       }
     } @else if (page.isLoading()) {
       <p role="status">Loading contacts…</p>
@@ -123,6 +127,11 @@ export class ContactsPage {
 
   readonly model = signal({ q: '', domain: '', flag: '' });
   readonly filters = form(this.model, (path) => debounce(path.q, 300));
+  protected readonly filtering = computed(() => Object.values(this.model()).some(Boolean));
+
+  protected clearFilters() {
+    this.model.set({ q: '', domain: '', flag: '' });
+  }
   readonly sort = signal<{ by: Sort; desc: boolean }>({ by: 'email', desc: false });
 
   /** Back to the first page whenever the filters or the order change. */

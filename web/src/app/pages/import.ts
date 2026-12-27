@@ -29,7 +29,7 @@ export function refusal(file: { name: string; size: number }): string | null {
     </label>
 
     @if (runs.hasValue() && !runs.value().length && !queue().length) {
-      <p>No files at hand? <button type="button" class="quiet" (click)="trySample()">Try it with sample files</button></p>
+      <p>No files at hand? <button type="button" class="quiet" (click)="trySample()" [disabled]="sampling()">{{ sampling() ? 'Reading the samples…' : 'Try it with sample files' }}</button></p>
     }
 
     @if (queue().length) {
@@ -69,6 +69,10 @@ export function refusal(file: { name: string; size: number }): string | null {
           <p class="bad">Skipped {{ failure.file }}: {{ failure.reason }}</p>
         }
       </section>
+    }
+
+    @if (runs.error()) {
+      <p class="note bad" role="alert">Earlier imports could not be loaded. <button type="button" class="quiet" (click)="runs.reload()">Try again</button></p>
     }
 
     @if (runs.hasValue() && runs.value().length) {
@@ -141,14 +145,22 @@ export class ImportPage {
     this.add(event.dataTransfer?.files ?? []);
   }
 
+  protected readonly sampling = signal(false);
+
   protected trySample() {
+    if (this.sampling()) return;
+    this.sampling.set(true);
     this.error.set('');
     this.api.sample().subscribe({
       next: (run) => {
+        this.sampling.set(false);
         this.result.set(run);
         this.runs.reload();
       },
-      error: () => this.error.set('The sample files could not be read. Try again.'),
+      error: () => {
+        this.sampling.set(false);
+        this.error.set('The sample files could not be read. Try again.');
+      },
     });
   }
 

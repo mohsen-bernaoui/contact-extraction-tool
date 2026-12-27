@@ -27,6 +27,10 @@ export const ADDRESS_OR_DOMAIN = /^(?:[a-z0-9][a-z0-9._%+-]*@)?(?:[a-z0-9](?:[a-
       <p class="note bad" role="alert">{{ problem() }}</p>
     }
 
+    @if (list.error()) {
+      <p class="note bad" role="alert">The list could not be loaded. <button type="button" class="quiet" (click)="list.reload()">Try again</button></p>
+    }
+
     @if (list.hasValue() && list.value().length) {
       <ul class="queue">
         @for (item of list.value(); track item.value) {
